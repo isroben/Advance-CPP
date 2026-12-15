@@ -1,4 +1,5 @@
 #include <iostream>
+constexpr float PI = 3.14;
 
 constexpr int add(int a, int b){
     return a + b;
