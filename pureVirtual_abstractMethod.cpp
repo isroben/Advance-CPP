@@ -7,14 +7,14 @@ public:
 
 class Dog : public Animal {
 public:
-    void sound() {
+    void sound() override {
         std::cout << "Dog barks" << std::endl;
     }
 };
 
 class Cat : public Animal {
 public:
-    void sound(){
+    void sound() override { // override only checks wether function is overriding correctly
         std::cout << "Cat Mows" << std::endl;
     }
 };
