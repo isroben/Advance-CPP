@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 class Tensor {
     public:
@@ -14,8 +15,8 @@ class Tensor {
             std::copy(other.data_, other.data_ + rows_*cols_, data_);
         }
 
-        Tensor(Tensor&& other) : rows_(other.rows_), cols_(other.cols_),
-                    data_(other.data_){
+        Tensor(Tensor&& other) noexcept : rows_(other.rows_), cols_(other.cols_),
+                    data_(other.data_) {
                 other.data_ = nullptr;
                 other.rows_ = other.cols_ = 0;
                     }
@@ -62,9 +63,9 @@ class Tensor {
 
     void print() const {
 
-        for (size_t i = 0; i < rows_; i++) {
+        for (std::size_t i = 0; i < rows_; i++) {
 
-            for (size_t j = 0; j < cols_; j++) {
+            for (std::size_t j = 0; j < cols_; j++) {
                 std::cout << data_[i * cols_ + j] << " ";
             }
 
@@ -75,7 +76,7 @@ class Tensor {
     private:
         void check(std::size_t row, std::size_t col) const {
             if(row >= rows_ || col >= cols_){
-                throw std::out_of_range("IMdex out of raMge.");
+                throw std::out_of_range("Index out of range.");
             }
         }
         std::size_t rows_;
@@ -84,27 +85,22 @@ class Tensor {
 };
 
 int main(){
+    Tensor x(2, 2);
+    x.at(0, 0) = 1;
 
-    Tensor a(2, 2);
+    Tensor y = x;            // copy constructor: x must be unchanged
+    y.at(0, 0) = 99;
+    std::cout << x.at(0, 0); // expect 1, which proves it's a deep copy
 
-    a.at(0, 0) = 10;
-    a.at(0, 1) = 20;
-    a.at(1, 0) = 30;
-    a.at(1, 1) = 40;
+    Tensor z(3, 3);
+    z = x;                   // copy assignment
+    z = z;                   // self-assignment must not break anything
 
-    // Move construction
-    Tensor b = std::move(a);
+    try { x.at(5, 5); }      // expect the exception
+    catch (const std::out_of_range& e) { std::cout << e.what(); }
 
-    std::cout << "Tensor B:\n";
-    b.print();
-
-    // Move assignment
-    Tensor c(1, 1);
-
-    c = std::move(b);
-
-    std::cout << "\nTensor C:\n";
-    c.print();
+    Tensor m = std::move(x);
+    std::cout << x.rows();   // expect 0: moved-from but still valid
 
     return 0;
 }
